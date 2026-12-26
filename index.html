@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="I Love You">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#14040b">
+  <meta name="description" content="A romantic animated heart saying I love you with floating hearts and glowing messages.">
+  <title>I love you ♥</title>
+
+  <link rel="icon" type="image/svg+xml" href="heart-icon.svg">
+  <link rel="apple-touch-icon" href="heart-icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="orb orb--one"></div>
+      <div class="orb orb--two"></div>
+      <div class="orb orb--three"></div>
+    </div>
+
+    <canvas id="hearts-canvas" aria-hidden="true"></canvas>
+    <div id="phrases-layer" class="phrases-layer" aria-hidden="true"></div>
+
+    <section class="hero" aria-label="Love message">
+      <button
+        type="button"
+        id="hero-heart"
+        class="hero-heart is-blooming"
+        aria-label="I love you — tap for a burst of hearts"
+      >
+        <span class="pulse-ring" aria-hidden="true"></span>
+        <span class="pulse-ring pulse-ring--delayed" aria-hidden="true"></span>
+
+        <span class="hero-heart__body" aria-hidden="true">
+          <svg
+            class="hero-heart__svg"
+            viewBox="0 0 240 226"
+            width="240"
+            height="226"
+            focusable="false"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="heartMainGrad" x1="18%" y1="4%" x2="82%" y2="96%">
+                <stop offset="0%" stop-color="#ff78a8"/>
+                <stop offset="34%" stop-color="#ff2e69"/>
+                <stop offset="72%" stop-color="#d60b47"/>
+                <stop offset="100%" stop-color="#8b042c"/>
+              </linearGradient>
+
+              <radialGradient id="heartInnerGlow" cx="50%" cy="40%" r="58%">
+                <stop offset="0%" stop-color="#ffb8d3" stop-opacity="0.52"/>
+                <stop offset="48%" stop-color="#ff3d75" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="#5c001c" stop-opacity="0.34"/>
+              </radialGradient>
+
+              <radialGradient id="heartHighlight" cx="29%" cy="23%" r="32%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.62"/>
+                <stop offset="52%" stop-color="#ffd1e2" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#ff6b9d" stop-opacity="0"/>
+              </radialGradient>
+
+              <linearGradient id="heartRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffd9e8" stop-opacity="0.9"/>
+                <stop offset="45%" stop-color="#ff8db5" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#ff4d7d" stop-opacity="0.65"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Soft ambient halo behind heart -->
+            <path
+              class="hero-heart__halo"
+              d="M120 206 C120 206 18 144 18 76 C18 40 46 16 76 16 C97 16 112 28 120 43 C128 28 143 16 164 16 C194 16 222 40 222 76 C222 144 120 206 120 206 Z"
+              fill="#ff2a62"
+              opacity="0.28"
+            />
+
+            <!-- Main sculpted heart -->
+            <path
+              d="M120 206 C120 206 18 144 18 76 C18 40 46 16 76 16 C97 16 112 28 120 43 C128 28 143 16 164 16 C194 16 222 40 222 76 C222 144 120 206 120 206 Z"
+              fill="url(#heartMainGrad)"
+              stroke="url(#heartRim)"
+              stroke-width="2.2"
+            />
+
+            <!-- Inner radial depth -->
+            <path
+              d="M120 206 C120 206 18 144 18 76 C18 40 46 16 76 16 C97 16 112 28 120 43 C128 28 143 16 164 16 C194 16 222 40 222 76 C222 144 120 206 120 206 Z"
+              fill="url(#heartInnerGlow)"
+            />
+
+            <!-- Specular soft sheen -->
+            <path
+              d="M120 206 C120 206 18 144 18 76 C18 40 46 16 76 16 C97 16 112 28 120 43 C128 28 143 16 164 16 C194 16 222 40 222 76 C222 144 120 206 120 206 Z"
+              fill="url(#heartHighlight)"
+            />
+
+            <!-- Delicate curved highlight ribbon -->
+            <path
+              d="M42 74 C41 53 56 36 76 35"
+              fill="none"
+              stroke="#fff4f8"
+              stroke-opacity="0.52"
+              stroke-width="4.6"
+              stroke-linecap="round"
+            />
+            <circle cx="88" cy="36" r="2.6" fill="#fff4f8" opacity="0.58"/>
+          </svg>
+
+          <span class="hero-heart__content">
+            <span class="hero-heart__sparkle" aria-hidden="true">✦</span>
+            <span class="hero-heart__text">I love you</span>
+            <span class="hero-heart__sub" aria-hidden="true">♥</span>
+          </span>
+        </span>
+      </button>
+
+      <p class="tap-hint" id="tap-hint">Tap anywhere for more love ♥</p>
+    </section>
+
+    <nav class="dock" aria-label="Animation controls">
+      <button type="button" id="btn-burst" class="dock__btn dock__btn--primary">
+        <span aria-hidden="true">♥</span>
+        <span>Love Shower</span>
+      </button>
+      <button type="button" id="btn-intensity" class="dock__btn" aria-pressed="false">
+        <span aria-hidden="true">✦</span>
+        <span id="intensity-label">More Love</span>
+      </button>
+      <button type="button" id="btn-replay" class="dock__btn">
+        <span aria-hidden="true">↺</span>
+        <span>Replay</span>
+      </button>
+    </nav>
+  </main>
+</body>
+</html>
