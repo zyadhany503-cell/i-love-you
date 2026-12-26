@@ -34,7 +34,7 @@
     ambientHearts: [],
     sparkles: [],
     burstParticles: [],
-    maxBurstParticles: 180,
+    maxBurstParticles: 90,
     lastBandIndex: -1
   };
 
@@ -44,18 +44,16 @@
     '#ff6b9d',
     '#ff8fb8',
     '#ffb3cf',
-    '#ff5c8a',
     '#e0115f',
     '#ffd6a5'
   ];
 
-  var PHRASE_TEXTS = [
-    'I love you',
-    'I love you ♥',
-    'I love you',
-    'I love you ♡',
-    'I love you ♥♥',
-    'I love you'
+  var PHRASE_ACCENTS = [
+    '',
+    ' ♥',
+    ' ♡',
+    ' ✦',
+    ' ♥♥'
   ];
 
   var PHRASE_STYLES = [
@@ -64,7 +62,7 @@
     'love-phrase--glow',
     'love-phrase--pill',
     'love-phrase--script',
-    'love-phrase--serif'
+    'love-phrase--glow'
   ];
 
   function rand(min, max) {
@@ -83,12 +81,14 @@
     var rect = stage.getBoundingClientRect();
     var w = Math.max(1, Math.round(rect.width || window.innerWidth || 390));
     var h = Math.max(1, Math.round(rect.height || window.innerHeight || 844));
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var isMobile = w < 640;
+    var rawDpr = window.devicePixelRatio || 1;
+    var dpr = isMobile ? Math.min(rawDpr, 1.5) : Math.min(rawDpr, 2);
 
     state.width = w;
     state.height = h;
     state.dpr = dpr;
-    state.isMobile = w < 640;
+    state.isMobile = isMobile;
 
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
@@ -99,27 +99,27 @@
 
   function targetAmbientCount() {
     if (prefersReducedMotion) {
-      return state.isMobile ? 28 : 44;
+      return state.isMobile ? 16 : 24;
     }
-    var base = state.isMobile ? 76 : 128;
-    return state.intense ? Math.round(base * 1.48) : base;
+    var base = state.isMobile ? 32 : 54;
+    return state.intense ? Math.round(base * 1.35) : base;
   }
 
   function targetSparkleCount() {
-    if (prefersReducedMotion) return 14;
-    var base = state.isMobile ? 28 : 42;
-    return state.intense ? Math.round(base * 1.4) : base;
+    if (prefersReducedMotion) return 8;
+    var base = state.isMobile ? 14 : 22;
+    return state.intense ? Math.round(base * 1.25) : base;
   }
 
   function maxActivePhrases() {
-    if (prefersReducedMotion) return 14;
-    var base = state.isMobile ? 42 : 68;
+    if (prefersReducedMotion) return 10;
+    var base = state.isMobile ? 20 : 32;
     return state.intense ? Math.round(base * 1.25) : base;
   }
 
   function spawnIntervalMs() {
-    if (prefersReducedMotion) return 900;
-    return state.intense ? 120 : 255;
+    if (prefersReducedMotion) return 1200;
+    return state.intense ? 230 : 430;
   }
 
   function createAmbientHeart(randomY) {
@@ -130,32 +130,32 @@
     var speedY;
 
     if (kind === 'bokeh') {
-      size = rand(18, state.isMobile ? 34 : 46);
-      alpha = rand(0.11, 0.25);
-      speedY = rand(16, 36);
+      size = rand(18, state.isMobile ? 32 : 42);
+      alpha = rand(0.11, 0.22);
+      speedY = rand(14, 28);
     } else if (kind === 'outline') {
-      size = rand(9, state.isMobile ? 19 : 24);
-      alpha = rand(0.32, 0.68);
-      speedY = rand(34, 72);
+      size = rand(9, state.isMobile ? 18 : 22);
+      alpha = rand(0.32, 0.62);
+      speedY = rand(24, 48);
     } else {
-      size = rand(6, state.isMobile ? 18 : 23);
-      alpha = rand(0.45, 0.92);
-      speedY = rand(38, 92);
+      size = rand(6, state.isMobile ? 17 : 21);
+      alpha = rand(0.45, 0.88);
+      speedY = rand(26, 58);
     }
 
     return {
       x: rand(-10, state.width + 10),
-      y: randomY ? rand(-20, state.height + 20) : state.height + size + rand(8, 70),
+      y: randomY ? rand(-20, state.height + 20) : state.height + size + rand(8, 60),
       size: size,
       kind: kind,
       color: pick(HEART_COLORS),
       alpha: alpha,
       speedY: speedY,
-      swayAmp: rand(10, 34),
-      swayFreq: rand(0.8, 2.2),
+      swayAmp: rand(8, 26),
+      swayFreq: rand(0.7, 1.8),
       phase: rand(0, Math.PI * 2),
-      rotation: rand(-0.42, 0.42),
-      rotSpeed: rand(-0.5, 0.5)
+      rotation: rand(-0.38, 0.38),
+      rotSpeed: rand(-0.4, 0.4)
     };
   }
 
@@ -163,10 +163,10 @@
     return {
       x: rand(0, state.width),
       y: rand(0, state.height),
-      size: rand(2.2, 6.4),
+      size: rand(2.2, 5.8),
       phase: rand(0, Math.PI * 2),
-      speed: rand(1.1, 3.0),
-      color: Math.random() < 0.65 ? '#ffe8f0' : '#ffd6a5'
+      speed: rand(0.9, 2.2),
+      color: Math.random() < 0.55 ? '#ffe8f0' : '#ffe0b5'
     };
   }
 
@@ -206,7 +206,7 @@
 
     ctx.save();
     ctx.translate(drawX, drawY);
-    ctx.rotate(heart.rotation + Math.sin(elapsed * heart.swayFreq * 0.8 + heart.phase) * 0.12);
+    ctx.rotate(heart.rotation + Math.sin(elapsed * heart.swayFreq * 0.8 + heart.phase) * 0.1);
     ctx.globalAlpha = clamp(heart.alpha, 0, 1);
 
     drawHeartPath(ctx, heart.size * (scaleBoost || 1));
@@ -216,16 +216,14 @@
       ctx.lineWidth = Math.max(1.2, heart.size * 0.11);
       ctx.stroke();
     } else if (heart.kind === 'bokeh') {
+      // Soft translucent fill with zero shadowBlur for smooth mobile GPU performance
       ctx.fillStyle = heart.color;
-      ctx.shadowColor = heart.color;
-      ctx.shadowBlur = heart.size * 0.55;
       ctx.fill();
     } else {
       ctx.fillStyle = heart.color;
       ctx.fill();
-      // Subtle specular glint on larger filled hearts
-      if (heart.size >= 11) {
-        ctx.globalAlpha = clamp(heart.alpha * 0.42, 0, 1);
+      if (heart.size >= 12) {
+        ctx.globalAlpha = clamp(heart.alpha * 0.4, 0, 1);
         ctx.fillStyle = '#fff3f8';
         ctx.beginPath();
         ctx.ellipse(
@@ -246,11 +244,11 @@
 
   function drawSparkle(sp, elapsed) {
     var twinkle = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(elapsed * sp.speed + sp.phase));
-    var r = sp.size * (0.65 + 0.45 * twinkle);
+    var r = sp.size * (0.65 + 0.4 * twinkle);
 
     ctx.save();
     ctx.translate(sp.x, sp.y);
-    ctx.globalAlpha = twinkle * 0.75;
+    ctx.globalAlpha = twinkle * 0.72;
     ctx.fillStyle = sp.color;
     ctx.beginPath();
     ctx.moveTo(0, -r);
@@ -265,35 +263,35 @@
 
   function spawnHeartBurst(x, y, count, options) {
     var opts = options || {};
-    var minSpeed = opts.minSpeed || 95;
-    var maxSpeed = opts.maxSpeed || 295;
-    var upwardBias = opts.upwardBias !== undefined ? opts.upwardBias : 85;
+    var minSpeed = opts.minSpeed || 85;
+    var maxSpeed = opts.maxSpeed || 245;
+    var upwardBias = opts.upwardBias !== undefined ? opts.upwardBias : 75;
     var sizeMin = opts.sizeMin || 8;
-    var sizeMax = opts.sizeMax || 22;
+    var sizeMax = opts.sizeMax || 20;
 
     for (var i = 0; i < count; i++) {
       if (state.burstParticles.length >= state.maxBurstParticles) {
         state.burstParticles.shift();
       }
       var angle = opts.fountain
-        ? rand(-Math.PI * 0.88, -Math.PI * 0.12)
+        ? rand(-Math.PI * 0.86, -Math.PI * 0.14)
         : rand(0, Math.PI * 2);
       var speed = rand(minSpeed, maxSpeed);
 
       state.burstParticles.push({
-        x: x + rand(-10, 10),
-        y: y + rand(-10, 10),
+        x: x + rand(-8, 8),
+        y: y + rand(-8, 8),
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - upwardBias * rand(0.2, 1),
-        gravity: opts.gravity || 165,
-        drag: 0.985,
+        gravity: opts.gravity || 155,
+        drag: 0.984,
         size: rand(sizeMin, sizeMax),
         color: pick(HEART_COLORS),
         kind: Math.random() < 0.78 ? 'filled' : 'outline',
-        rotation: rand(-0.6, 0.6),
-        rotSpeed: rand(-3.0, 3.0),
+        rotation: rand(-0.5, 0.5),
+        rotSpeed: rand(-2.4, 2.4),
         life: 0,
-        maxLife: rand(1.05, 2.25)
+        maxLife: rand(0.95, 1.9)
       });
     }
   }
@@ -312,10 +310,12 @@
     var w = state.width;
     var h = state.height;
     var hero = getHeroCenter();
-    var edgePadX = Math.max(58, w * 0.13);
+    var desiredPad = state.isMobile ? Math.max(84, w * 0.22) : Math.max(110, w * 0.14);
+    var edgePadX = Math.min(desiredPad, w * 0.45);
+    var maxX = Math.max(edgePadX, w - edgePadX);
     var safeMaxY = Math.max(120, h - 108);
 
-    // Cycle across 4 horizontal bands so "I love you" fills the whole screen evenly
+    // Cycle across 4 bands so "I love you ya farohty" fills the screen evenly
     var band = Math.floor(Math.random() * 4);
     if (band === state.lastBandIndex) {
       band = (band + 1 + Math.floor(Math.random() * 3)) % 4;
@@ -328,28 +328,45 @@
 
     do {
       if (band === 0) {
-        x = rand(edgePadX, Math.max(edgePadX + 10, w * 0.36));
-        y = rand(h * 0.14, safeMaxY);
+        x = rand(edgePadX, Math.max(edgePadX, Math.min(maxX, w * 0.42)));
+        y = rand(h * 0.12, safeMaxY);
       } else if (band === 1) {
-        x = rand(Math.min(w - edgePadX - 10, w * 0.64), w - edgePadX);
-        y = rand(h * 0.14, safeMaxY);
+        x = rand(Math.min(maxX, Math.max(edgePadX, w * 0.58)), maxX);
+        y = rand(h * 0.12, safeMaxY);
       } else if (band === 2) {
-        x = rand(edgePadX, w - edgePadX);
-        y = rand(h * 0.1, Math.max(h * 0.18, hero.y - hero.radius * 0.85));
+        x = rand(edgePadX, maxX);
+        y = rand(h * 0.09, Math.max(h * 0.16, hero.y - hero.radius * 0.85));
       } else {
-        x = rand(edgePadX, w - edgePadX);
+        x = rand(edgePadX, maxX);
         y = rand(Math.min(safeMaxY - 12, hero.y + hero.radius * 0.72), safeMaxY);
       }
       attempt++;
     } while (
       attempt < 6 &&
-      Math.hypot(x - hero.x, y - hero.y) < hero.radius * 0.88
+      Math.hypot(x - hero.x, y - hero.y) < hero.radius * 0.9
     );
 
     return {
-      x: clamp(x, edgePadX, Math.max(edgePadX, w - edgePadX)),
+      x: clamp(x, edgePadX, maxX),
       y: clamp(y, 48, safeMaxY)
     };
+  }
+
+  function buildPhraseContent(el, accent) {
+    var mainSpan = document.createElement('span');
+    mainSpan.className = 'love-phrase__main';
+    mainSpan.textContent = 'I love you ';
+
+    var nameSpan = document.createElement('span');
+    nameSpan.className = 'love-phrase__name';
+    nameSpan.textContent = 'ya farohty';
+
+    el.appendChild(mainSpan);
+    el.appendChild(nameSpan);
+
+    if (accent) {
+      el.appendChild(document.createTextNode(accent));
+    }
   }
 
   function spawnPhrase(opts) {
@@ -362,7 +379,9 @@
     var el = document.createElement('span');
     var styleClass = pick(PHRASE_STYLES);
     el.className = 'love-phrase ' + styleClass + (isBurst ? ' love-phrase--burst' : '');
-    el.textContent = options.text || pick(PHRASE_TEXTS);
+
+    var accent = options.accent !== undefined ? options.accent : pick(PHRASE_ACCENTS);
+    buildPhraseContent(el, accent);
 
     var pos = options.x !== undefined && options.y !== undefined
       ? { x: options.x, y: options.y }
@@ -370,32 +389,32 @@
 
     var fontSize;
     if (styleClass === 'love-phrase--pill') {
-      fontSize = state.isMobile ? rand(11, 14.5) : rand(12, 16);
+      fontSize = state.isMobile ? rand(10.5, 12.5) : rand(11.5, 14);
     } else if (styleClass === 'love-phrase--serif') {
-      fontSize = state.isMobile ? rand(13, 19) : rand(15, 24);
+      fontSize = state.isMobile ? rand(12.5, 16) : rand(14, 20);
     } else {
-      fontSize = state.isMobile ? rand(18, 30) : rand(22, 36);
+      fontSize = state.isMobile ? rand(16.5, 24) : rand(20, 30);
     }
 
     el.style.fontSize = fontSize.toFixed(1) + 'px';
     el.style.setProperty('--start-x', pos.x.toFixed(1) + 'px');
     el.style.setProperty('--start-y', pos.y.toFixed(1) + 'px');
-    el.style.setProperty('--rot-start', rand(-12, 12).toFixed(1) + 'deg');
-    el.style.setProperty('--rot-end', rand(-10, 10).toFixed(1) + 'deg');
-    el.style.setProperty('--peak-scale', rand(0.92, 1.12).toFixed(2));
-    el.style.setProperty('--peak-opacity', rand(0.68, 0.96).toFixed(2));
+    el.style.setProperty('--rot-start', rand(-10, 10).toFixed(1) + 'deg');
+    el.style.setProperty('--rot-end', rand(-8, 8).toFixed(1) + 'deg');
+    el.style.setProperty('--peak-scale', rand(0.94, 1.08).toFixed(2));
+    el.style.setProperty('--peak-opacity', rand(0.72, 0.96).toFixed(2));
 
     var durationSec;
     if (isBurst) {
-      durationSec = rand(1.9, 2.7);
+      durationSec = rand(1.9, 2.5);
       var angle = options.angle !== undefined ? options.angle : rand(0, Math.PI * 2);
-      var dist = options.dist !== undefined ? options.dist : rand(65, state.isMobile ? 130 : 185);
+      var dist = options.dist !== undefined ? options.dist : rand(56, state.isMobile ? 112 : 165);
       el.style.setProperty('--bx', (Math.cos(angle) * dist).toFixed(1) + 'px');
-      el.style.setProperty('--by', (Math.sin(angle) * dist - rand(15, 55)).toFixed(1) + 'px');
+      el.style.setProperty('--by', (Math.sin(angle) * dist - rand(14, 46)).toFixed(1) + 'px');
     } else {
-      durationSec = state.intense ? rand(4.2, 6.4) : rand(5.2, 8.2);
-      el.style.setProperty('--drift-x', rand(-34, 34).toFixed(1) + 'px');
-      el.style.setProperty('--rise-y', rand(state.height * 0.22, state.height * 0.44).toFixed(1) + 'px');
+      durationSec = state.intense ? rand(4.8, 7.0) : rand(6.2, 9.2);
+      el.style.setProperty('--drift-x', rand(-26, 26).toFixed(1) + 'px');
+      el.style.setProperty('--rise-y', rand(state.height * 0.18, state.height * 0.36).toFixed(1) + 'px');
     }
 
     el.style.setProperty('--dur', durationSec.toFixed(2) + 's');
@@ -419,22 +438,22 @@
 
   function triggerOpeningCelebration() {
     var hero = getHeroCenter();
-    spawnHeartBurst(hero.x, hero.y, state.isMobile ? 28 : 42, {
-      minSpeed: 100,
-      maxSpeed: state.isMobile ? 260 : 340,
-      upwardBias: 95,
+    spawnHeartBurst(hero.x, hero.y, state.isMobile ? 16 : 24, {
+      minSpeed: 90,
+      maxSpeed: state.isMobile ? 220 : 285,
+      upwardBias: 85,
       sizeMin: 9,
-      sizeMax: 24
+      sizeMax: 21
     });
 
-    var initialCount = state.isMobile ? 11 : 16;
+    var initialCount = state.isMobile ? 8 : 11;
     for (var i = 0; i < initialCount; i++) {
       (function (idx) {
         window.setTimeout(function () {
           if (!document.hidden) {
             spawnPhrase();
           }
-        }, idx * 75);
+        }, idx * 110);
       })(i);
     }
   }
@@ -449,33 +468,33 @@
     }
     state.heroPopTimer = window.setTimeout(function () {
       heroHeart.classList.remove('is-popping');
-    }, 560);
+    }, 500);
 
     var hero = getHeroCenter();
-    spawnHeartBurst(hero.x, hero.y, state.isMobile ? 30 : 40, {
-      minSpeed: 120,
-      maxSpeed: state.isMobile ? 290 : 380,
-      upwardBias: 110,
+    spawnHeartBurst(hero.x, hero.y, state.isMobile ? 20 : 28, {
+      minSpeed: 105,
+      maxSpeed: state.isMobile ? 245 : 320,
+      upwardBias: 95,
       sizeMin: 10,
-      sizeMax: 26
+      sizeMax: 22
     });
 
-    var phraseCount = 6;
+    var phraseCount = 4;
     for (var i = 0; i < phraseCount; i++) {
-      var angle = (Math.PI * 2 * i) / phraseCount + rand(-0.22, 0.22);
+      var angle = (Math.PI * 2 * i) / phraseCount + rand(-0.2, 0.2);
       spawnPhrase({
         burst: true,
         x: hero.x,
         y: hero.y,
         angle: angle,
-        dist: rand(state.isMobile ? 78 : 110, state.isMobile ? 138 : 210),
-        text: i % 2 === 0 ? 'I love you ♥' : 'I love you'
+        dist: rand(state.isMobile ? 68 : 100, state.isMobile ? 116 : 180),
+        accent: i % 2 === 0 ? ' ♥' : ' ✦'
       });
     }
 
     if (navigator.vibrate) {
       try {
-        navigator.vibrate([14, 26, 14]);
+        navigator.vibrate([12, 24, 12]);
       } catch (_err) {
         // Ignore vibration restrictions on unsupported devices
       }
@@ -483,41 +502,41 @@
   }
 
   function triggerLoveShower() {
-    var waves = 3;
+    var waves = 2;
     for (var w = 0; w < waves; w++) {
       (function (waveIndex) {
         window.setTimeout(function () {
           var spots = 3;
           for (var s = 0; s < spots; s++) {
-            var sx = state.width * ((s + 0.5) / spots) + rand(-30, 30);
-            spawnHeartBurst(sx, state.height - 64, state.isMobile ? 10 : 14, {
+            var sx = state.width * ((s + 0.5) / spots) + rand(-24, 24);
+            spawnHeartBurst(sx, state.height - 64, state.isMobile ? 6 : 9, {
               fountain: true,
-              minSpeed: state.height * 0.48,
-              maxSpeed: state.height * 0.88,
-              upwardBias: 120,
-              gravity: 240,
+              minSpeed: state.height * 0.44,
+              maxSpeed: state.height * 0.78,
+              upwardBias: 105,
+              gravity: 220,
               sizeMin: 9,
-              sizeMax: 24
+              sizeMax: 21
             });
           }
 
-          var burstPhrases = waveIndex === 0 ? 5 : 4;
+          var burstPhrases = 4;
           for (var p = 0; p < burstPhrases; p++) {
             spawnPhrase({
               burst: true,
-              x: rand(state.width * 0.16, state.width * 0.84),
-              y: state.height * rand(0.68, 0.86),
-              angle: rand(-Math.PI * 0.82, -Math.PI * 0.18),
-              dist: rand(90, state.isMobile ? 170 : 250)
+              x: rand(state.width * 0.2, state.width * 0.8),
+              y: state.height * rand(0.68, 0.84),
+              angle: rand(-Math.PI * 0.8, -Math.PI * 0.2),
+              dist: rand(75, state.isMobile ? 135 : 210)
             });
           }
-        }, waveIndex * 240);
+        }, waveIndex * 280);
       })(w);
     }
 
     if (navigator.vibrate) {
       try {
-        navigator.vibrate(18);
+        navigator.vibrate(14);
       } catch (_err) {
         // Ignore vibration restrictions
       }
@@ -535,8 +554,8 @@
 
     if (state.intense) {
       var hero = getHeroCenter();
-      spawnHeartBurst(hero.x, hero.y, 26, { minSpeed: 100, maxSpeed: 300, upwardBias: 100 });
-      for (var i = 0; i < 6; i++) {
+      spawnHeartBurst(hero.x, hero.y, 18, { minSpeed: 90, maxSpeed: 245, upwardBias: 85 });
+      for (var i = 0; i < 4; i++) {
         spawnPhrase();
       }
     }
@@ -579,11 +598,11 @@
     var dt = Math.min((now - state.lastFrameTime) / 1000, 0.05);
     state.lastFrameTime = now;
     var elapsed = now / 1000;
-    var speedMult = prefersReducedMotion ? 0.35 : state.intense ? 1.48 : 1;
+    var speedMult = prefersReducedMotion ? 0.35 : state.intense ? 1.32 : 1;
 
     ctx.clearRect(0, 0, state.width, state.height);
 
-    // Subtle twinkling sparkles
+    // Gentle twinkling sparkles
     for (var s = 0; s < state.sparkles.length; s++) {
       drawSparkle(state.sparkles[s], elapsed);
     }
@@ -592,7 +611,7 @@
     for (var i = 0; i < state.ambientHearts.length; i++) {
       var h = state.ambientHearts[i];
       h.y -= h.speedY * speedMult * dt;
-      h.rotation += h.rotSpeed * dt * 0.35;
+      h.rotation += h.rotSpeed * dt * 0.3;
 
       if (h.y < -h.size * 2 - 16) {
         state.ambientHearts[i] = createAmbientHeart(false);
@@ -618,7 +637,7 @@
       p.rotation += p.rotSpeed * dt;
 
       var fadeAlpha = progress < 0.12 ? progress / 0.12 : 1 - (progress - 0.12) / 0.88;
-      var scale = progress < 0.15 ? 0.5 + (progress / 0.15) * 0.65 : 1.15 - progress * 0.35;
+      var scale = progress < 0.15 ? 0.5 + (progress / 0.15) * 0.6 : 1.1 - progress * 0.32;
 
       ctx.save();
       ctx.translate(p.x, p.y);
@@ -627,7 +646,7 @@
       drawHeartPath(ctx, p.size * scale);
       if (p.kind === 'outline') {
         ctx.strokeStyle = p.color;
-        ctx.lineWidth = Math.max(1.4, p.size * 0.12);
+        ctx.lineWidth = Math.max(1.3, p.size * 0.12);
         ctx.stroke();
       } else {
         ctx.fillStyle = p.color;
@@ -655,22 +674,21 @@
     var x = ev.clientX - rect.left;
     var y = ev.clientY - rect.top;
 
-    spawnHeartBurst(x, y, state.isMobile ? 14 : 18, {
-      minSpeed: 85,
-      maxSpeed: 235,
-      upwardBias: 95,
+    spawnHeartBurst(x, y, state.isMobile ? 9 : 12, {
+      minSpeed: 75,
+      maxSpeed: 195,
+      upwardBias: 80,
       sizeMin: 8,
-      sizeMax: 20
+      sizeMax: 18
     });
 
-    var phraseBurstCount = 3;
-    for (var i = 0; i < phraseBurstCount; i++) {
+    for (var i = 0; i < 2; i++) {
       spawnPhrase({
         burst: true,
         x: x,
         y: y,
-        angle: -Math.PI * 0.5 + rand(-1.05, 1.05),
-        dist: rand(52, state.isMobile ? 115 : 155)
+        angle: -Math.PI * 0.5 + rand(-0.95, 0.95),
+        dist: rand(46, state.isMobile ? 96 : 135)
       });
     }
 
@@ -712,7 +730,7 @@
     resizeTimer = window.setTimeout(function () {
       updateViewportSize();
       syncAmbientPools(false);
-    }, 90);
+    }, 100);
   }
 
   window.addEventListener('resize', handleResize);
