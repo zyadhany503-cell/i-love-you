@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="I Love You">
+  <meta name="apple-mobile-web-app-title" content="Ya Farohty ♥">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#14040b">
-  <meta name="description" content="A romantic animated heart saying I love you with floating hearts and glowing messages.">
-  <title>I love you ♥</title>
+  <meta name="description" content="I love you ya farohty — a lightweight romantic animated heart message for iPhone and Android.">
+  <title>I love you ya farohty ♥</title>
 
   <link rel="icon" type="image/svg+xml" href="heart-icon.svg">
   <link rel="apple-touch-icon" href="heart-icon.svg">
@@ -24,12 +24,6 @@
 </head>
 <body>
   <main class="stage" id="stage">
-    <div class="ambient-bg" aria-hidden="true">
-      <div class="orb orb--one"></div>
-      <div class="orb orb--two"></div>
-      <div class="orb orb--three"></div>
-    </div>
-
     <canvas id="hearts-canvas" aria-hidden="true"></canvas>
     <div id="phrases-layer" class="phrases-layer" aria-hidden="true"></div>
 
@@ -38,10 +32,9 @@
         type="button"
         id="hero-heart"
         class="hero-heart is-blooming"
-        aria-label="I love you — tap for a burst of hearts"
+        aria-label="I love you ya farohty — tap for a burst of hearts"
       >
         <span class="pulse-ring" aria-hidden="true"></span>
-        <span class="pulse-ring pulse-ring--delayed" aria-hidden="true"></span>
 
         <span class="hero-heart__body" aria-hidden="true">
           <svg
@@ -79,14 +72,6 @@
               </linearGradient>
             </defs>
 
-            <!-- Soft ambient halo behind heart -->
-            <path
-              class="hero-heart__halo"
-              d="M120 206 C120 206 18 144 18 76 C18 40 46 16 76 16 C97 16 112 28 120 43 C128 28 143 16 164 16 C194 16 222 40 222 76 C222 144 120 206 120 206 Z"
-              fill="#ff2a62"
-              opacity="0.28"
-            />
-
             <!-- Main sculpted heart -->
             <path
               d="M120 206 C120 206 18 144 18 76 C18 40 46 16 76 16 C97 16 112 28 120 43 C128 28 143 16 164 16 C194 16 222 40 222 76 C222 144 120 206 120 206 Z"
@@ -122,6 +107,7 @@
           <span class="hero-heart__content">
             <span class="hero-heart__sparkle" aria-hidden="true">✦</span>
             <span class="hero-heart__text">I love you</span>
+            <span class="hero-heart__name">ya farohty</span>
             <span class="hero-heart__sub" aria-hidden="true">♥</span>
           </span>
         </span>
