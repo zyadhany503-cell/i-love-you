@@ -1,7 +1,7 @@
 {
-  "name": "I Love You",
-  "short_name": "I Love You",
-  "description": "A romantic animated heart message filled with floating hearts and I love you phrases.",
+  "name": "I Love You Ya Farohty",
+  "short_name": "Ya Farohty ♥",
+  "description": "I love you ya farohty — animated heart message.",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",
